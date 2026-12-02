@@ -24,7 +24,9 @@ htmlcov/
 /reports/*
 !/reports/.gitkeep
 !/reports/*.json
+!/reports/*.jsonl
 !/reports/*.md
+!/reports/drift.html
 
 # MLflow локальный бэкенд
 mlruns/
