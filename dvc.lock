@@ -100,7 +100,7 @@ stages:
       md5: 0c7771d9b1ebc33c076a3ef0160f1c70
       size: 398
   train:
-    cmd: python -m src.train
+    cmd: python -m src.train --no-mlflow
     deps:
     - path: data/processed/train.csv
       hash: md5
@@ -128,13 +128,13 @@ stages:
       size: 711
     - path: src/train.py
       hash: md5
-      md5: 46a2df88fa1c55c0f773e3d7f7249e02
-      size: 4268
+      md5: 28c63e4ebe5f31d1329f37af74d81ff2
+      size: 7910
     params:
       params.yaml:
         data.processed_dir: data/processed
         data.raw_path: data/raw/churn.csv
-        evaluate.threshold: 0.5
+        evaluate.threshold: 0.25
         features:
           numeric:
           - tenure_months
@@ -151,9 +151,9 @@ stages:
           - is_senior
         seed: 42
         train:
-          model: gradient_boosting
+          model: logreg
           logreg:
-            C: 1.0
+            C: 0.01
             max_iter: 1000
           random_forest:
             n_estimators: 300
@@ -166,15 +166,15 @@ stages:
     outs:
     - path: models/model.joblib
       hash: md5
-      md5: 32bcfb324d444e443b1d15958a5442df
-      size: 276717
+      md5: 4c950aa9e81cc6bd88dd516c3ac32c1c
+      size: 5690
     - path: models/model_meta.json
       hash: md5
-      md5: 46b8937a17c40d119875fe3d4f9a69b1
-      size: 572
+      md5: 38bb341af3653320bc2cb91eeb267e76
+      size: 526
     - path: reports/train_metrics.json
       hash: md5
-      md5: 397682bcff15a2c939437f3c154e019a
+      md5: 51d6597890eea96be39265bfc5f6a9dc
       size: 65
   evaluate:
     cmd: python -m src.evaluate
@@ -185,8 +185,8 @@ stages:
       size: 282622
     - path: models/model.joblib
       hash: md5
-      md5: 32bcfb324d444e443b1d15958a5442df
-      size: 276717
+      md5: 4c950aa9e81cc6bd88dd516c3ac32c1c
+      size: 5690
     - path: src/config.py
       hash: md5
       md5: 1212613c96a312bf765f034cf818c2eb
@@ -203,7 +203,7 @@ stages:
       params.yaml:
         data.processed_dir: data/processed
         evaluate:
-          threshold: 0.5
+          threshold: 0.25
           min_roc_auc: 0.75
           min_roc_auc_segment: 0.7
         features:
@@ -220,13 +220,13 @@ stages:
           binary:
           - has_tech_support
           - is_senior
-        train.model: gradient_boosting
+        train.model: logreg
     outs:
     - path: reports/eval_metrics.json
       hash: md5
-      md5: 56e787e3a6ed5cd06a0a6d84ceab21d5
-      size: 166
+      md5: 855389ddc16765ff70f65c8234574a29
+      size: 156
     - path: reports/roc.json
       hash: md5
-      md5: 55eb09da7a41ab3770e212ebf37e4956
-      size: 15302
+      md5: b7056ec4538320376cf6fbde5d1a6d82
+      size: 14392

@@ -23,9 +23,9 @@ features:
     - is_senior
 
 train:
-  model: gradient_boosting
+  model: logreg
   logreg:
-    C: 1.0
+    C: 0.01
     max_iter: 1000
   random_forest:
     n_estimators: 300
@@ -44,6 +44,18 @@ validate:
   max_tenure: 200
 
 evaluate:
-  threshold: 0.5
+  threshold: 0.25
   min_roc_auc: 0.75
   min_roc_auc_segment: 0.70
+
+mlflow:
+  enabled: true
+  tracking_uri: http://localhost:5001
+  experiment_name: churn
+  registered_model_name: churn-classifier
+
+service:
+  model_stage: Production
+  model_alias: champion
+  challenger_alias: challenger
+  model_path: models/model.joblib

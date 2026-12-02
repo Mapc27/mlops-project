@@ -29,6 +29,9 @@ eval:            ## Проверить модель на тесте и прим�
 pipeline:        ## Воспроизвести пайплайн DVC
 	dvc repro
 
+leaderboard:     ## Собрать таблицу лидеров из MLflow
+	$(PY) scripts/leaderboard.py
+
 test:            ## Прогнать тесты
 	pytest
 
