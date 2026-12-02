@@ -10,7 +10,7 @@ amqp==5.4.2
 annotated-doc==0.0.7
 annotated-types==0.8.0
 antlr4-python3-runtime==4.9.3
-anyio==4.16.0
+anyio==4.8.0
 appdirs==1.4.4
 apprise==1.13.1
 asgi-lifespan==2.1.0
