@@ -5,13 +5,17 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   quality:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
@@ -24,35 +28,90 @@ jobs:
       - name: Линтер
         run: ruff check src tests
 
-      - name: Тесты
+      - name: Проверка форматирования
+        run: ruff format --check src tests
+
+      - name: Тесты и покрытие
         run: pytest --cov=src --cov-report=term-missing
 
   pipeline:
-    # Отдельный job: воспроизведение пайплайна дольше тестов, и падать
-    # оно должно отдельно — тогда по красному чек-боксу сразу понятно, что сломалось.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
 
-      - run: pip install -r requirements.txt
+      - name: Установить зависимости
+        run: pip install -r requirements.txt
 
       - name: Воспроизвести пайплайн
-        # На маленькой выборке: в CI нужна проверка, что пайплайн жив,
-        # а не полное обучение на 20k строк.
         run: |
-          python -m src.data.generate --n 4000
+          python -m src.data.generate --n 8000
           python -m src.data.prepare
+          python -m src.data.validate
           python -m src.train --no-mlflow
           python -m src.evaluate
 
-      - name: Опубликовать метрики
+      - name: Опубликовать метрики как артефакт
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: metrics
           path: reports/
+
+      - name: Опубликовать метрики комментарием в PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const data = JSON.parse(fs.readFileSync('reports/eval_metrics.json', 'utf8'));
+            const m = data.metrics;
+            const body = [
+              '## Метрики этого PR',
+              '',
+              '| Метрика | Значение |',
+              '|---|---|',
+              `| ROC-AUC | ${m.roc_auc.toFixed(4)} |`,
+              `| PR-AUC | ${m.pr_auc.toFixed(4)} |`,
+              `| F1 (thr=${data.threshold}) | ${m.f1.toFixed(4)} |`,
+            ].join('\n');
+            await github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
+
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Подготовить модель для сборки образа
+        run: |
+          pip install -r requirements.txt
+          python -m src.data.generate --n 4000
+          python -m src.data.prepare
+          python -m src.train --no-mlflow
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Собрать Docker-образ (без публикации)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: false
+          load: true
+          tags: churn-service:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

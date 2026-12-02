@@ -1,4 +1,5 @@
 """Стадия prepare: сырой CSV -> train/val/test."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -16,8 +17,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
     missing_mask = cleaned["total_charges"].isna()
     if missing_mask.any():
         cleaned.loc[missing_mask, "total_charges"] = (
-            cleaned.loc[missing_mask, "monthly_charges"]
-            * cleaned.loc[missing_mask, "tenure_months"]
+            cleaned.loc[missing_mask, "monthly_charges"] * cleaned.loc[missing_mask, "tenure_months"]
         ).round(2)
         log.info("заполнено пропусков total_charges: %d", int(missing_mask.sum()))
     return cleaned

@@ -1,4 +1,5 @@
 """Стадия train: обучение пайплайна, сохранение артефактов и логирование в MLflow."""
+
 from __future__ import annotations
 
 import argparse
@@ -7,7 +8,6 @@ import json
 import os
 import platform
 import subprocess
-from pathlib import Path
 from typing import Any
 
 import joblib

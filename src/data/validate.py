@@ -1,4 +1,5 @@
 """Стадия validate: автоматическая проверка качества подготовленных данных."""
+
 from __future__ import annotations
 
 import json
@@ -17,7 +18,9 @@ CheckFn = Callable[[pd.DataFrame, dict[str, Any]], bool]
 CHECKS: dict[str, CheckFn] = {
     "min_rows": lambda df, p: len(df) >= int(p["min_rows"]),
     "max_missing_share": lambda df, p: float(df.isna().mean().max()) <= float(p["max_missing_share"]),
-    "target_rate": lambda df, p: float(p["target_rate"][0]) < float(df[TARGET].mean()) < float(p["target_rate"][1]),
+    "target_rate": lambda df, p: (
+        float(p["target_rate"][0]) < float(df[TARGET].mean()) < float(p["target_rate"][1])
+    ),
     "no_duplicate_customers": lambda df, _p: not bool(df["customer_id"].duplicated().any()),
     "tenure_range": lambda df, p: bool(
         df["tenure_months"].between(int(p.get("min_tenure", 0)), int(p.get("max_tenure", 200))).all()

@@ -1,4 +1,5 @@
 """Загрузка модели из MLflow Model Registry (по алиасу) с фолбэком на локальный файл."""
+
 from __future__ import annotations
 
 import json
