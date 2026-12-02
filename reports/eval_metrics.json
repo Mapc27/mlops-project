@@ -1,0 +1,10 @@
+{
+  "model": "gradient_boosting",
+  "threshold": 0.5,
+  "min_roc_auc": 0.75,
+  "metrics": {
+    "roc_auc": 0.799445,
+    "pr_auc": 0.514533,
+    "f1": 0.396761
+  }
+}
