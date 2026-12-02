@@ -1,0 +1,232 @@
+schema: '2.0'
+stages:
+  generate:
+    cmd: python -m src.data.generate
+    deps:
+    - path: src/config.py
+      hash: md5
+      md5: 1212613c96a312bf765f034cf818c2eb
+      size: 1512
+    - path: src/data/generate.py
+      hash: md5
+      md5: 6004203ab52c6512b4c254fcd257ab8c
+      size: 5169
+    - path: src/logging_setup.py
+      hash: md5
+      md5: ee4508f1f11266bafeeab0df707f0ea2
+      size: 711
+    params:
+      params.yaml:
+        data.n_samples: 20000
+        data.raw_path: data/raw/churn.csv
+        seed: 42
+    outs:
+    - path: data/raw/churn.csv
+      hash: md5
+      md5: a0038705ffe95c3e1856f5f58bb0cbff
+      size: 1408863
+  prepare:
+    cmd: python -m src.data.prepare
+    deps:
+    - path: data/raw/churn.csv
+      hash: md5
+      md5: a0038705ffe95c3e1856f5f58bb0cbff
+      size: 1408863
+    - path: src/config.py
+      hash: md5
+      md5: 1212613c96a312bf765f034cf818c2eb
+      size: 1512
+    - path: src/data/prepare.py
+      hash: md5
+      md5: bb4443b76954319f42dd9967dbd2c165
+      size: 1921
+    - path: src/logging_setup.py
+      hash: md5
+      md5: ee4508f1f11266bafeeab0df707f0ea2
+      size: 711
+    params:
+      params.yaml:
+        data.processed_dir: data/processed
+        data.raw_path: data/raw/churn.csv
+        data.test_size: 0.2
+        data.val_size: 0.1
+        seed: 42
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 10a09eccbbfb6978e8e6dff4b88fedda
+      size: 282622
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a6d574ff32b4a79d8792a30549bcce3e
+      size: 986893
+    - path: data/processed/val.csv
+      hash: md5
+      md5: e9ec2f415bae8d1dd1eb1db6898b3951
+      size: 140971
+  validate:
+    cmd: python -m src.data.validate
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a6d574ff32b4a79d8792a30549bcce3e
+      size: 986893
+    - path: src/config.py
+      hash: md5
+      md5: 1212613c96a312bf765f034cf818c2eb
+      size: 1512
+    - path: src/data/validate.py
+      hash: md5
+      md5: 2b21572f23ed3a2bf2db241e8b8b0066
+      size: 2589
+    - path: src/logging_setup.py
+      hash: md5
+      md5: ee4508f1f11266bafeeab0df707f0ea2
+      size: 711
+    params:
+      params.yaml:
+        data.processed_dir: data/processed
+        validate:
+          min_rows: 5000
+          max_missing_share: 0.05
+          target_rate:
+          - 0.05
+          - 0.6
+          min_tenure: 0
+          max_tenure: 200
+    outs:
+    - path: reports/validation.json
+      hash: md5
+      md5: 0c7771d9b1ebc33c076a3ef0160f1c70
+      size: 398
+  train:
+    cmd: python -m src.train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: a6d574ff32b4a79d8792a30549bcce3e
+      size: 986893
+    - path: data/processed/val.csv
+      hash: md5
+      md5: e9ec2f415bae8d1dd1eb1db6898b3951
+      size: 140971
+    - path: reports/validation.json
+      hash: md5
+      md5: 0c7771d9b1ebc33c076a3ef0160f1c70
+      size: 398
+    - path: src/config.py
+      hash: md5
+      md5: 1212613c96a312bf765f034cf818c2eb
+      size: 1512
+    - path: src/features.py
+      hash: md5
+      md5: 7ec19207257d0654a9e14130562dc7ca
+      size: 1366
+    - path: src/logging_setup.py
+      hash: md5
+      md5: ee4508f1f11266bafeeab0df707f0ea2
+      size: 711
+    - path: src/train.py
+      hash: md5
+      md5: 46a2df88fa1c55c0f773e3d7f7249e02
+      size: 4268
+    params:
+      params.yaml:
+        data.processed_dir: data/processed
+        data.raw_path: data/raw/churn.csv
+        evaluate.threshold: 0.5
+        features:
+          numeric:
+          - tenure_months
+          - monthly_charges
+          - total_charges
+          - num_support_calls
+          - avg_monthly_gb
+          categorical:
+          - contract_type
+          - internet_service
+          - payment_method
+          binary:
+          - has_tech_support
+          - is_senior
+        seed: 42
+        train:
+          model: gradient_boosting
+          logreg:
+            C: 1.0
+            max_iter: 1000
+          random_forest:
+            n_estimators: 300
+            max_depth: 12
+            min_samples_leaf: 5
+          gradient_boosting:
+            n_estimators: 200
+            learning_rate: 0.05
+            max_depth: 3
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 32bcfb324d444e443b1d15958a5442df
+      size: 276717
+    - path: models/model_meta.json
+      hash: md5
+      md5: 46b8937a17c40d119875fe3d4f9a69b1
+      size: 572
+    - path: reports/train_metrics.json
+      hash: md5
+      md5: 397682bcff15a2c939437f3c154e019a
+      size: 65
+  evaluate:
+    cmd: python -m src.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 10a09eccbbfb6978e8e6dff4b88fedda
+      size: 282622
+    - path: models/model.joblib
+      hash: md5
+      md5: 32bcfb324d444e443b1d15958a5442df
+      size: 276717
+    - path: src/config.py
+      hash: md5
+      md5: 1212613c96a312bf765f034cf818c2eb
+      size: 1512
+    - path: src/evaluate.py
+      hash: md5
+      md5: 67d3f01f7d368e4dc536355e51f95b37
+      size: 4007
+    - path: src/logging_setup.py
+      hash: md5
+      md5: ee4508f1f11266bafeeab0df707f0ea2
+      size: 711
+    params:
+      params.yaml:
+        data.processed_dir: data/processed
+        evaluate:
+          threshold: 0.5
+          min_roc_auc: 0.75
+          min_roc_auc_segment: 0.7
+        features:
+          numeric:
+          - tenure_months
+          - monthly_charges
+          - total_charges
+          - num_support_calls
+          - avg_monthly_gb
+          categorical:
+          - contract_type
+          - internet_service
+          - payment_method
+          binary:
+          - has_tech_support
+          - is_senior
+        train.model: gradient_boosting
+    outs:
+    - path: reports/eval_metrics.json
+      hash: md5
+      md5: 56e787e3a6ed5cd06a0a6d84ceab21d5
+      size: 166
+    - path: reports/roc.json
+      hash: md5
+      md5: 55eb09da7a41ab3770e212ebf37e4956
+      size: 15302

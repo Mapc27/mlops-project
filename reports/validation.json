@@ -1,0 +1,21 @@
+{
+  "rows": 14000,
+  "churn_rate": 0.205857,
+  "max_missing_share": 0.0,
+  "passed": [
+    "min_rows",
+    "max_missing_share",
+    "target_rate",
+    "no_duplicate_customers",
+    "tenure_range"
+  ],
+  "failed": [],
+  "all_passed": true,
+  "checks": {
+    "min_rows": true,
+    "max_missing_share": true,
+    "target_rate": true,
+    "no_duplicate_customers": true,
+    "tenure_range": true
+  }
+}
