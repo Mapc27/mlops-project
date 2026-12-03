@@ -88,10 +88,16 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Получить основной тег образа
+        id: first_tag
+        run: |
+          IMAGE=$(printf '%s\n' "${{ steps.meta.outputs.tags }}" | head -n 1)
+          echo "image=${IMAGE}" >> "$GITHUB_OUTPUT"
+
       - name: Собрать SBOM образа
         uses: anchore/sbom-action@v0
         with:
-          image: ${{ fromJSON(format('["{0}"]', join(fromJSON(format('["{0}"]', steps.meta.outputs.tags)), '","')))[0] }}
+          image: ${{ steps.first_tag.outputs.image }}
           format: spdx-json
           output-file: sbom.spdx.json
 

@@ -28,6 +28,7 @@ def evaluate_segments(
         work["tenure_months"],
         bins=[0, 12, 36, 200],
         labels=["0-12m", "13-36m", "37m+"],
+        include_lowest=True,
     )
 
     overall_auc = float(roc_auc_score(work[TARGET], work["_proba"]))

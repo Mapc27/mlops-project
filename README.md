@@ -1,6 +1,6 @@
 # Churn Prediction MLOps Platform
 
-![CI](https://github.com/<YOUR_GITHUB_USER>/<YOUR_REPO>/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Mapc27/mlops-project/actions/workflows/ci.yml/badge.svg)
 
 Сквозной MLOps-проект предсказания оттока клиентов телеком-оператора: от генерации и версионирования данных (DVC) до трекинга экспериментов (MLflow), автотестов, CI/CD, контейнеризованного REST-сервиса (FastAPI), мониторинга (Prometheus + Grafana + Evidently) и автопереобучения (Prefect).
 
@@ -51,21 +51,21 @@ curl -s -X POST http://localhost:8000/predict \
 ### Вариант 2. Запуск опубликованного образа одной строкой (GHCR)
 
 ```bash
-docker run --rm -p 8000:8000 ghcr.io/<YOUR_GITHUB_USER>/<YOUR_REPO>:1.0.0
+docker run --rm -p 8000:8000 ghcr.io/mapc27/mlops-project:1.0.0
 ```
 
 ## Данные и DVC
 
 - **Паспорт датасета:** [`data/README.md`](data/README.md) (20 000 строк, 10 признаков, ~1 % пропусков в `total_charges`, доля оттока `20.6 %`).
-- **Хранилище (remote):** настроены `localremote` (по умолчанию для автономного воспроизведения) и `minio` (`s3://mlops/churn`, `endpointurl: http://localhost:9000`). Учётные данные S3 хранятся **только** в `.dvc/config.local` (в `.gitignore`), не в Git.
+- **Хранилище (remote):** по умолчанию настроен S3-совместимый remote `minio` (`s3://mlops/churn`, `endpointurl: http://localhost:9000`). Учётные данные S3 хранятся **только** в `.dvc/config.local` (в `.gitignore`), не в Git.
 - **Как новому участнику получить данные:**
   ```bash
-  git clone <repo-url> && cd <repo>
+  git clone https://github.com/Mapc27/mlops-project.git && cd mlops-project
   dvc remote modify --local minio url s3://mlops/churn
   dvc remote modify --local minio endpointurl http://localhost:9000
   dvc remote modify --local minio access_key_id minioadmin
   dvc remote modify --local minio secret_access_key minioadmin
-  dvc pull          # или dvc pull -r minio
+  dvc pull          # или make pipeline для полной воспроизводимой генерации
   ```
 - **Почему в Git коммитится `.dvc` / `dvc.lock`, а сам датасет — нет:** Git хранит полную историю каждого бинарного файла, и повторные обновления CSV раздувают репозиторий навсегда. `.dvc` и `dvc.lock` содержат только компактные MD5-хеши и пути, связывая конкретный коммит кода с конкретной версией данных в хранилище. Если сделать наоборот (закоммитить CSV и игнорировать метаданные DVC), репозиторий станет тяжёлым, а `dvc pull`/`dvc checkout` перестанут знать, какую версию данных восстанавливать.
 
@@ -117,6 +117,8 @@ pytest --cov=src --cov-report=term-missing
 | `GET /metrics` | Метрики в формате Prometheus | `200` |
 
 Каждый ответ содержит сквозной заголовок `X-Request-ID`.
+
+- **Бенчмарк `/predict` vs `/predict/batch` (100 объектов):** 100 одиночных запросов `POST /predict` заняли **378.8 мс** (~3.8 мс/объект), тогда как один батч `POST /predict/batch` на 100 объектов — **6.3 мс** (ускорение **~60×**). Разница вызвана накладными расходами на HTTP-сериализацию, Pydantic-валидацию и создание 100 однострочных `DataFrame` против одного векторизованного прохода через `ColumnTransformer` и BLAS.
 
 ## Контейнеризация, CD и релизы
 
