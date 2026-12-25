@@ -1,4 +1,5 @@
 """Сбор таблицы лидеров (топ-5 прогонов) из MLflow в reports/LEADERBOARD.md."""
+
 from __future__ import annotations
 
 import os

@@ -16,8 +16,8 @@
 
 | Выборка | ROC-AUC | PR-AUC | F1 (`threshold = 0.25`) |
 |---|---:|---:|---:|
-| Validation (`val.csv`) | 0.8093 | 0.5216 | 0.539 |
-| Holdout Test (`test.csv`) | **0.8073** | **0.517+** | **0.54+** |
+| Validation (`val.csv`) | 0.8093 | 0.5216 | 0.5337 |
+| Holdout Test (`test.csv`) | **0.8073** | **0.5275** | **0.5329** |
 
 - **Порог `0.25`:** подобран по PR-кривой на валидации (при дисбалансе 20.6 % стандартный порог `0.5` давал F1 `~0.38`).
 - **Качество по сегментам:** все 9 сегментов по `contract_type`, `internet_service` и `tenure_bin` проходят порог `min_roc_auc_segment = 0.70` (подробно — [`reports/SEGMENTS.md`](../reports/SEGMENTS.md)).

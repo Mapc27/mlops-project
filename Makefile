@@ -39,8 +39,8 @@ test:            ## Прогнать тесты
 	pytest
 
 lint:            ## Проверить стиль и форматирование
-	ruff check src tests
-	ruff format --check src tests
+	ruff check src tests scripts
+	ruff format --check src tests scripts
 
 serve:           ## Запустить FastAPI сервис локально
 	uvicorn src.service.app:app --host 0.0.0.0 --port 8000 --reload

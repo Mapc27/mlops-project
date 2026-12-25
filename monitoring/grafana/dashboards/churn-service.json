@@ -31,7 +31,7 @@
       "gridPos": { "h": 6, "w": 6, "x": 6, "y": 0 },
       "targets": [
         {
-          "expr": "clamp_min(100 * (1 - (1 - (sum(rate(prediction_latency_seconds_bucket{endpoint=\"predict\",le=\"0.3\"}[30d])) / clamp_min(sum(rate(prediction_latency_seconds_count{endpoint=\"predict\"}[30d])), 0.001))) / 0.01), 0)",
+          "expr": "clamp_min(100 * (1 - (1 - (sum(rate(prediction_latency_seconds_bucket{endpoint=\"predict\",le=\"0.3\"}[30d])) / sum(rate(prediction_latency_seconds_count{endpoint=\"predict\"}[30d])))) / 0.01), 0) or vector(100)",
           "refId": "A"
         }
       ],

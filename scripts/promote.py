@@ -1,4 +1,5 @@
 """Автоматический промоут кандидата в @champion при приросте ROC-AUC >= min_gain."""
+
 from __future__ import annotations
 
 import argparse
@@ -49,8 +50,13 @@ def main() -> None:
         champ_auc = 0.0
 
     gain = cand_auc - champ_auc
-    log.info("candidate v%s ROC-AUC=%.4f vs champion ROC-AUC=%.4f (gain=%+.4f)",
-             args.candidate_version, cand_auc, champ_auc, gain)
+    log.info(
+        "candidate v%s ROC-AUC=%.4f vs champion ROC-AUC=%.4f (gain=%+.4f)",
+        args.candidate_version,
+        cand_auc,
+        champ_auc,
+        gain,
+    )
 
     if gain < args.min_gain:
         log.warning("Прирост %.4f ниже порога %.4f — промоут отклонён", gain, args.min_gain)
