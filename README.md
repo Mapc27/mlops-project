@@ -136,9 +136,8 @@ pytest --cov=src --cov-report=term-missing
 - **Дрейф данных (Evidently):** `make drift` формирует [`reports/drift.html`](reports/drift.html) и [`reports/drift.json`](reports/drift.json). Сводка по срезам — [`reports/DRIFT.md`](reports/DRIFT.md), посегментное качество — [`reports/SEGMENTS.md`](reports/SEGMENTS.md).
 - **Автопереобучение (Prefect):** `make retrain` (`src/flows/retrain.py`) с тремя проверенными исходами (`skipped`, `rejected`, `promoted`) и журналом [`reports/retrain_log.jsonl`](reports/retrain_log.jsonl).
 
-## Архитектурные решения (ADR) и подготовка к защите
+## Архитектурные решения (ADR)
 
 - [`docs/adr/ADR-001-model-loading-fallback.md`](docs/adr/ADR-001-model-loading-fallback.md)
 - [`docs/adr/ADR-002-classification-threshold.md`](docs/adr/ADR-002-classification-threshold.md)
 - [`docs/adr/ADR-003-inference-only-docker-image.md`](docs/adr/ADR-003-inference-only-docker-image.md)
-- [`docs/EXAM_CHEATSHEET.md`](docs/EXAM_CHEATSHEET.md) — шпаргалка с ответами на все 18 вопросов к зачёту.
