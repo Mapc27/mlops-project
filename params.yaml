@@ -59,3 +59,7 @@ service:
   model_alias: champion
   challenger_alias: challenger
   model_path: models/model.joblib
+
+monitoring:
+  baseline_median_probability: 0.16
+  probability_shift_threshold: 0.15

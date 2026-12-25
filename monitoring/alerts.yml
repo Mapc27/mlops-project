@@ -47,8 +47,9 @@ groups:
       - alert: PredictionDistributionShift
         expr: |
           abs(
-            histogram_quantile(0.5, sum(rate(prediction_probability_bucket{variant="champion"}[15m])) by (le)) - 0.16
-          ) > 0.15
+            histogram_quantile(0.5, sum(rate(prediction_probability_bucket{variant="champion"}[15m])) by (le))
+            - scalar(prediction_baseline_median_probability)
+          ) > scalar(prediction_probability_shift_threshold)
         for: 15m
         labels:
           severity: warning
