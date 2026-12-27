@@ -79,6 +79,11 @@ services:
         condition: service_healthy
       minio-init:
         condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
     deploy:
       resources:
         limits:
@@ -101,7 +106,7 @@ services:
       - ../models:/app/models:ro
     depends_on:
       mlflow:
-        condition: service_started
+        condition: service_healthy
     deploy:
       resources:
         limits:
