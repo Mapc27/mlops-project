@@ -48,6 +48,21 @@ PROBA = Histogram(
     buckets=[i / 10 for i in range(11)],
 )
 MODEL_LOADED = Gauge("model_loaded", "1 — модель загружена, 0 — нет")
+BASELINE_MEDIAN_PROBA = Gauge(
+    "prediction_baseline_median_probability",
+    "Эталонная медиана предсказанной вероятности оттока из params.yaml",
+)
+PROBA_SHIFT_THRESHOLD = Gauge(
+    "prediction_probability_shift_threshold",
+    "Допустимое отклонение медианы вероятности от эталона из params.yaml",
+)
+
+
+def sync_monitoring_gauges() -> None:
+    """Синхронизирует эталонные пороги мониторинга из params.yaml в метрики Prometheus."""
+    mon_cfg = load_params().get("monitoring", {})
+    BASELINE_MEDIAN_PROBA.set(float(mon_cfg.get("baseline_median_probability", 0.16)))
+    PROBA_SHIFT_THRESHOLD.set(float(mon_cfg.get("probability_shift_threshold", 0.15)))
 
 
 def get_canary_share() -> float:
@@ -74,6 +89,7 @@ def pick_model(customer_key: str) -> tuple[Any, str, str]:
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    sync_monitoring_gauges()
     try:
         if not holder.loaded:
             holder.load()
@@ -132,6 +148,7 @@ def ready() -> HealthResponse:
 def reload_model() -> ReloadResponse:
     """Перезагружает модель из Registry/диска без рестарта процесса."""
     try:
+        sync_monitoring_gauges()
         holder.load()
         MODEL_LOADED.set(1 if holder.loaded else 0)
         return ReloadResponse(
